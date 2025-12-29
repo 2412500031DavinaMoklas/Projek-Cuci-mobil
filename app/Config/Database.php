@@ -26,10 +26,10 @@ class Database extends Config
      */
     public array $default = [
         'DSN'          => '',
-        'hostname'     => 'localhost',
+        'hostname'     => '127.0.0.1',
         'username'     => 'root',
         'password'     => '',
-        'database'     => 'Belum ada',//jangan lupa ini
+        'database'     => 'db_cuci_mobil',
         'DBDriver'     => 'MySQLi',
         'DBPrefix'     => '',
         'pConnect'     => false,
@@ -196,8 +196,11 @@ class Database extends Config
         // Ensure that we always set the database group to 'tests' if
         // we are currently running an automated test suite, so that
         // we don't overwrite live data on accident.
-        if (ENVIRONMENT === 'testing') {
+        if (defined('ENVIRONMENT') && ENVIRONMENT === 'testing') {
             $this->defaultGroup = 'tests';
         }
+
+        // Force correct database name, overriding any .env settings.
+        $this->default['database'] = 'db_cuci_mobil';
     }
 }

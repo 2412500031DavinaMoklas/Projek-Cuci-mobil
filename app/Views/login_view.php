@@ -2,58 +2,76 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Login | Automatic Car Wash System</title>
-
-    <!-- BOOTSTRAP 5 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="<?= base_url('css/login.css') ?>">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Wishy Washy System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #eef2f7;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .login-card {
+            background: white;
+            padding: 3rem;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 500px;
+            border-top: 5px solid #0d6efd;
+        }
+        .login-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        .login-header h3 {
+            color: #0d6efd;
+            font-weight: 700;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+        .btn-primary {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+            padding: 0.8rem;
+            font-weight: 600;
+        }
+        .btn-primary:hover {
+            background-color: #0b5ed7;
+            border-color: #0a58ca;
+        }
+    </style>
 </head>
-<body class="bg-light">
-
-<!-- TOP BAR -->
-<nav class="navbar navbar-dark bg-primary">
-    <div class="container-fluid">
-        <span class="navbar-brand mb-0 h1"> Automatic Car Wash System</span>
-    </div>
-</nav>
-
-<!-- LOGIN FORM -->
-<div class="container d-flex justify-content-center align-items-center" style="height: 90vh;">
-    <div class="card shadow" style="width: 380px;">
-        <div class="card-body text-center">
-
-            <div class="bg-primary text-white rounded-circle d-flex justify-content-center align-items-center mx-auto mb-3"
-                 style="width:80px; height:80px; font-size:32px;">
-                👤
-            </div>
-
-            <h4 class="mb-4">Login</h4>
-
-            <form>
-                <div class="input-group mb-3">
-                    <span class="input-group-text">👤</span>
-                    <input type="text" class="form-control" placeholder="Username">
-                </div>
-
-                <div class="input-group mb-3">
-                    <span class="input-group-text">🔒</span>
-                    <input type="password" class="form-control" placeholder="Password">
-                </div>
-
-                <div class="form-check mb-3 text-start">
-                    <input class="form-check-input" type="checkbox" checked>
-                    <label class="form-check-label">Remember Me</label>
-                </div>
-
-                <button class="btn btn-primary w-100">Login</button>
-            </form>
-
-            <a href="#" class="d-block mt-3 text-decoration-none">Forgot password?</a>
+<body>
+    <div class="login-card">
+        <div class="login-header">
+            <h3>Welcome Back</h3>
+            <p class="text-muted">Wishy Washy Management System</p>
         </div>
-    </div>
-</div>
 
+        <?php if (session()->getFlashdata('error')): ?>
+            <div class="alert alert-danger text-center p-2 mb-3">
+                <?= session()->getFlashdata('error') ?>
+            </div>
+        <?php endif; ?>
+
+        <form action="<?= site_url('login') ?>" method="post">
+            <?= csrf_field() ?>
+            <div class="mb-3">
+                <label for="username" class="form-label">Username</label>
+                <input type="text" class="form-control form-control-lg" id="username" name="username" placeholder="Enter username" required autofocus value="<?= old('username') ?>">
+            </div>
+            <div class="mb-4">
+                <label for="password" class="form-label">Password</label>
+                <input type="password" class="form-control form-control-lg" id="password" name="password" placeholder="Enter password" required>
+            </div>
+            <div class="d-grid">
+                <button type="submit" class="btn btn-primary btn-lg shadow-sm">Login</button>
+            </div>
+        </form>
+    </div>
 </body>
 </html>

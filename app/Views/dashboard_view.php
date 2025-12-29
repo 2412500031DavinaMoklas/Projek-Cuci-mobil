@@ -2,144 +2,220 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Dashboard | Automatic Car Wash</title>
+    <title>Dashboard | Wishy Washy Manager</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <!-- Bootstrap 5 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
 
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body { background:#f6f9fc; }
+        .card { border:0; border-radius:18px; }
+        .kpi-icon {
+            width:52px; height:52px;
+            display:flex; align-items:center; justify-content:center;
+            border-radius:16px;
+        }
+        .table th {
+            font-size:.75rem;
+            text-transform:uppercase;
+            color:#6c757d;
+        }
+        .badge-soft {
+            padding:.35rem .7rem;
+            border-radius:12px;
+            font-size:.7rem;
+        }
+    </style>
 </head>
-<body class="bg-light">
 
-<!-- TOPBAR -->
-<nav class="navbar navbar-dark bg-primary px-4">
-    <span class="navbar-brand fw-bold">Automatic Car Wash System</span>
-    <div class="d-flex align-items-center text-white">
-        <i class="bi bi-bell me-3"></i>
-        <i class="bi bi-person-circle fs-4"></i>
-    </div>
-</nav>
+<body>
 
 <div class="container-fluid">
-    <div class="row">
+<div class="row">
 
-        <!-- SIDEBAR -->
-        <aside class="col-md-2 bg-white border-end vh-100 p-3">
-            <ul class="nav flex-column gap-2">
-                <li class="nav-item fw-bold text-primary">Dashboard</li>
+<!-- ================= SIDEBAR ================= -->
+<aside class="col-md-3 col-lg-2 bg-dark text-white vh-100 p-0">
+    <div class="d-flex flex-column h-100">
+        <div class="p-4 border-bottom border-secondary text-center">
+            <h5 class="mb-0">Wishy Washy</h5>
+            <small>Car Wash System</small>
+        </div>
 
-                <li class="nav-item mt-3">Master Data</li>
-                <li class="nav-item ms-3 text-muted">Services</li>
-                <li class="nav-item ms-3 text-muted">Members</li>
-                <li class="nav-item ms-3 text-muted">Staff</li>
-                <li class="nav-item ms-3 text-muted">Operational</li>
+        <ul class="nav nav-pills flex-column px-3 mt-3 gap-1">
+            <li class="nav-item">
+                <a class="nav-link active" href="<?= site_url('dashboard') ?>">
+                    <i class="bi bi-speedometer2 me-2"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link text-white-50" href="<?= site_url('transaksi') ?>">
+                    <i class="bi bi-cart me-2"></i> Transactions
+                </a>
+            </li>
 
-                <li class="nav-item mt-3">Transaksi</li>
-                <li class="nav-item">Reports</li>
-            </ul>
-        </aside>
+            <li class="nav-item text-uppercase small text-secondary mt-3">Management</li>
+            <li class="nav-item"><a class="nav-link text-white-50" href="<?= site_url('owner/layanan') ?>"><i class="bi bi-droplet me-2"></i> Services</a></li>
+            <li class="nav-item"><a class="nav-link text-white-50" href="<?= site_url('owner/members') ?>"><i class="bi bi-people me-2"></i> Members</a></li>
+            <li class="nav-item"><a class="nav-link text-white-50" href="<?= site_url('owner/users') ?>"><i class="bi bi-person-badge me-2"></i> Staff</a></li>
+            <li class="nav-item"><a class="nav-link text-white-50" href="<?= site_url('owner/inventory') ?>"><i class="bi bi-box me-2"></i> Inventory</a></li>
+            <li class="nav-item"><a class="nav-link text-white-50" href="<?= site_url('owner/laporan') ?>"><i class="bi bi-bar-chart me-2"></i> Reports</a></li>
+        </ul>
 
-        <!-- MAIN CONTENT -->
-        <main class="col-md-10 p-4">
+        <div class="mt-auto p-3 border-top border-secondary">
+            <small>Logged in as</small><br>
+            <strong><?= esc($username) ?></strong>
+        </div>
+    </div>
+</aside>
 
-            <div class="d-flex justify-content-between align-items-center mb-4">
-                <h3 class="mb-0">Dashboard</h3>
-                <button class="btn btn-outline-secondary btn-sm">
-                    <i class="bi bi-gear"></i> Updates
-                </button>
-            </div>
+<!-- ================= MAIN ================= -->
+<main class="col-md-9 col-lg-10 px-4 py-4">
 
-            <!-- SUMMARY CARDS -->
-            <div class="row g-3 mb-4">
-                <div class="col-md-3">
-                    <div class="card shadow-sm">
-                        <div class="card-body">
-                            <i class="bi bi-car-front fs-4 text-primary"></i>
-                            <h6 class="mt-2">Total Transactions</h6>
-                            <h4>86</h4>
-                        </div>
-                    </div>
+<!-- HEADER -->
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">Dashboard</h3>
+    <span class="text-muted">Halo, <strong><?= esc($username) ?></strong></span>
+</div>
+
+<!-- ================= KPI ================= -->
+<div class="row g-4 mb-4">
+<?php
+$kpis = [
+    ['Total Revenue','Rp '.number_format($stats['total_pendapatan'] ?? 0,0,',','.'),'currency-dollar','success'],
+    ['Total Transactions',$stats['total_transaksi'] ?? 0,'cart','primary'],
+    ['Active Members',$stats['new_members'] ?? 0,'people','info'],
+    ['Stock Alerts',$stats['low_stock'] ?? 0,'exclamation-triangle','warning']
+];
+foreach($kpis as $k):
+?>
+    <div class="col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <div>
+                    <small class="text-muted"><?= $k[0] ?></small>
+                    <h4 class="fw-bold mb-0"><?= $k[1] ?></h4>
                 </div>
-
-                <div class="col-md-3">
-                    <div class="card shadow-sm">
-                        <div class="card-body">
-                            <i class="bi bi-currency-dollar fs-4 text-success"></i>
-                            <h6 class="mt-2">Total Revenue</h6>
-                            <h4>$1,280.00</h4>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-3">
-                    <div class="card shadow-sm">
-                        <div class="card-body">
-                            <i class="bi bi-people fs-4 text-info"></i>
-                            <h6 class="mt-2">New Members</h6>
-                            <h4>21</h4>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-3">
-                    <div class="card shadow-sm">
-                        <div class="card-body">
-                            <i class="bi bi-exclamation-triangle fs-4 text-warning"></i>
-                            <h6 class="mt-2">Low Stock Alerts</h6>
-                            <h4>5</h4>
-                        </div>
-                    </div>
+                <div class="kpi-icon bg-<?= $k[3] ?> bg-opacity-10 text-<?= $k[3] ?>">
+                    <i class="bi bi-<?= $k[2] ?> fs-4"></i>
                 </div>
             </div>
+        </div>
+    </div>
+<?php endforeach; ?>
+</div>
 
-            <!-- TABLE SECTION -->
-            <div class="row g-4">
-                <div class="col-md-7">
-                    <div class="card shadow-sm">
-                        <div class="card-header bg-white fw-bold">
-                            Recent Transactions
-                        </div>
-                        <div class="card-body">
-                            <table class="table table-sm">
-                                <thead>
-                                <tr>
-                                    <th>Date</th>
-                                    <th>Queue</th>
-                                    <th>Member</th>
-                                    <th>Total</th>
-                                </tr>
-                                </thead>
-                                <tbody>
-                                <tr><td>23/04/2024</td><td>A003</td><td>John Smith</td><td>$20</td></tr>
-                                <tr><td>23/04/2024</td><td>A002</td><td>Emily Johnson</td><td>$15</td></tr>
-                                <tr><td>23/04/2024</td><td>A001</td><td>Alex Brown</td><td>$25</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-md-5">
-                    <div class="card shadow-sm">
-                        <div class="card-header bg-white fw-bold text-warning">
-                            Low Stock Alerts
-                        </div>
-                        <div class="card-body">
-                            <table class="table table-sm">
-                                <tr><td>Shampoo</td><td>4 Bottles</td></tr>
-                                <tr><td>Tire Cleaner</td><td>6 Bottles</td></tr>
-                                <tr><td>Microfiber Towels</td><td>12 Pcs</td></tr>
-                                <tr><td>Wiper Blades</td><td>8 Pcs</td></tr>
-                            </table>
-                        </div>
-                    </div>
-                </div>
+<!-- ================= CHART + INVENTORY ================= -->
+<div class="row g-4 mb-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h6 class="fw-bold mb-3">
+                    <i class="bi bi-graph-up me-1"></i> Revenue Overview
+                </h6>
+                <canvas id="revenueChart" height="120"></canvas>
             </div>
+        </div>
+    </div>
 
-        </main>
+    <div class="col-lg-4">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-3">
+                    <h6 class="fw-bold mb-0">Inventory Status</h6>
+                    <a href="<?= site_url('owner/inventory') ?>" class="small">View All</a>
+                </div>
+
+                <?php foreach ($inventory_summary as $i): ?>
+                    <?php
+                    if ($i['stock'] <= $i['threshold']) { $c='danger'; $t='Critical'; }
+                    elseif ($i['stock'] <= $i['threshold']+3) { $c='warning'; $t='Low'; }
+                    else { $c='success'; $t='Good'; }
+                    ?>
+                    <div class="border rounded-3 p-3 mb-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong><?= esc($i['name']) ?></strong><br>
+                                <small class="text-muted"><?= $i['stock'].' '.$i['unit'] ?> remaining</small>
+                            </div>
+                            <span class="badge-soft bg-<?= $c ?> bg-opacity-10 text-<?= $c ?>">
+                                <?= $t ?>
+                            </span>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
     </div>
 </div>
+
+<!-- ================= RECENT TRANSACTIONS ================= -->
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="d-flex justify-content-between mb-3">
+            <h6 class="fw-bold mb-0">
+                <i class="bi bi-clock-history me-1"></i> Recent Transactions
+            </h6>
+            <a href="<?= site_url('owner/laporan') ?>" class="small">See All History</a>
+        </div>
+
+        <table class="table align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Date</th>
+                    <th>Layanan</th>
+                    <th>Pelanggan</th>
+                    <th class="text-end">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+            <?php if (!empty($recent_transactions)): ?>
+                <?php foreach ($recent_transactions as $trx): ?>
+                    <tr>
+                        <td><?= date('D, d M', strtotime($trx['created_at'])) ?></td>
+                        <td><?= esc($trx['nama_layanan'] ?? '-') ?></td>
+                        <td><?= esc($trx['nama_pelanggan'] ?? 'Guest') ?></td>
+                        <td class="text-end fw-semibold">
+                            Rp <?= number_format($trx['total_bayar'] ?? 0, 0, ',', '.') ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <tr>
+                    <td colspan="4" class="text-center text-muted py-4">
+                        Belum ada transaksi
+                    </td>
+                </tr>
+            <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</main>
+</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+new Chart(document.getElementById('revenueChart'), {
+    type:'line',
+    data:{
+        labels: <?= json_encode($chartTanggal ?? []) ?>,
+        datasets:[{
+            data: <?= json_encode($chartTotal ?? []) ?>,
+            borderColor:'#198754',
+            backgroundColor:'rgba(25,135,84,.15)',
+            fill:true,
+            tension:.4
+        }]
+    },
+    options:{ plugins:{legend:{display:false}} }
+});
+</script>
 
 </body>
 </html>

@@ -2,13 +2,10 @@
 
 namespace App\Controllers;
 
-use App\Models\basemodel;//ini di isi model
-
 class Home extends BaseController
 {
-    public function index(): string
+    public function index()
     {
         return view('index');
-        //return redirect()->to(site_url('i')); masi kosong
     }
 }
