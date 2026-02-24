@@ -41,14 +41,16 @@ class DashboardController extends Controller
         $chartTotal   = array_column($chartData, 'total');
 
         /* ================= RECENT TRANSACTIONS ================= */
-
+       
         $recent_transactions = $db->table('transaksi t')
             ->select("
+                t.transaksi_id,
                 t.created_at,
-                t.nama_pelanggan,
                 t.total_bayar,
-                GROUP_CONCAT(l.nama_layanan SEPARATOR ', ') AS nama_layanan
+                GROUP_CONCAT(l.nama_layanan SEPARATOR ', ') AS nama_layanan,
+                MAX(m.name) AS member_name
             ")
+            ->join('members m', 'm.member_id = t.member_id', 'left')
             ->join('transaksi_detail td', 'td.transaksi_id = t.transaksi_id')
             ->join('layanan l', 'l.layanan_id = td.layanan_id')
             ->groupBy('t.transaksi_id')
@@ -56,6 +58,7 @@ class DashboardController extends Controller
             ->limit(5)
             ->get()
             ->getResultArray();
+
 
 
         /* ================= INVENTORY SUMMARY ================= */
@@ -67,6 +70,8 @@ class DashboardController extends Controller
             ->getResultArray();
 
         return view('dashboard_view', [
+            'pageTitle'            => 'Dashboard',
+            'pageLink'             => 'dashboard',
             'stats'                => $stats,
             'chartTanggal'         => $chartTanggal,
             'chartTotal'           => $chartTotal,

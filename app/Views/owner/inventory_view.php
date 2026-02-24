@@ -1,114 +1,23 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Inventory | Wishy Washy</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+<?= view('layout/header', [
+    'pageTitle' => 'Inventory',
+    'pageLink'  => 'owner/inventory'
+]) ?>
 
-    <!-- Bootstrap -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
-</head>
+<?= view('layout/sidebar') ?>
 
-<body class="bg-light">
-
-<!-- MOBILE NAV -->
-<nav class="navbar navbar-dark bg-dark d-md-none px-3">
-    <span class="navbar-brand">Wishy Washy</span>
-    <button class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#sidebarMenu">
-        <span class="navbar-toggler-icon"></span>
-    </button>
-</nav>
-
-<div class="container-fluid">
-    <div class="row">
-
-        <!-- SIDEBAR (SAMA PERSIS DENGAN STAFF) -->
-        <aside id="sidebarMenu" class="col-md-3 col-lg-2 bg-dark text-white collapse d-md-block p-0">
-            <div class="d-flex flex-column vh-100">
-
-                <div class="p-3 border-bottom border-secondary text-center">
-                    <h5 class="mb-0">Wishy Washy</h5>
-                    <small>Car Wash System</small>
-                </div>
-
-                <ul class="nav nav-pills flex-column px-2 mt-3 gap-1">
-                    <li class="nav-item">
-                        <a class="nav-link text-white-50" href="<?= site_url('dashboard') ?>">
-                            <i class="bi bi-speedometer2 me-2"></i> Dashboard
-                        </a>
-                    </li>
-
-                    <li class="nav-item">
-                        <a class="nav-link text-white-50" href="<?= site_url('transaksi') ?>">
-                            <i class="bi bi-cart me-2"></i> Transactions
-                        </a>
-                    </li>
-
-                    <?php if (in_array($role, ['owner','admin'])): ?>
-                        <li class="nav-item text-uppercase small text-secondary px-2 mt-3">
-                            Management
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link text-white-50" href="<?= site_url('owner/layanan') ?>">
-                                <i class="bi bi-droplet me-2"></i> Services
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link text-white-50" href="<?= site_url('owner/members') ?>">
-                                <i class="bi bi-people me-2"></i> Members
-                            </a>
-                        </li>
-
-                        <?php if ($role === 'owner'): ?>
-                        <li class="nav-item">
-                            <a class="nav-link text-white-50" href="<?= site_url('owner/users') ?>">
-                                <i class="bi bi-person-badge me-2"></i> Staff
-                            </a>
-                        </li>
-                        <?php endif; ?>
-
-                        <li class="nav-item">
-                            <a class="nav-link active" href="<?= site_url('owner/inventory') ?>">
-                                <i class="bi bi-box me-2"></i> Inventory
-                            </a>
-                        </li>
-
-                        <?php if ($role === 'owner'): ?>
-                        <li class="nav-item">
-                            <a class="nav-link text-white-50" href="<?= site_url('owner/laporan') ?>">
-                                <i class="bi bi-bar-chart me-2"></i> Reports
-                            </a>
-                        </li>
-                        <?php endif; ?>
-                    <?php endif; ?>
-                </ul>
-
-                <div class="mt-auto p-3 border-top border-secondary">
-                    <div class="dropdown">
-                        <a class="text-white text-decoration-none dropdown-toggle" data-bs-toggle="dropdown">
-                            <i class="bi bi-person-circle me-2"></i><?= esc($username) ?>
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-dark">
-                            <li><span class="dropdown-item-text"><?= ucfirst($role) ?></span></li>
-                            <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item" href="<?= site_url('logout') ?>">Sign Out</a></li>
-                        </ul>
-                    </div>
-                </div>
-
-            </div>
-        </aside>
+<main style="
+    margin-left:240px;
+    margin-top:30px;
+    padding:75px;
+    background:#f6f9fc;
+">
 
         <!-- MAIN CONTENT -->
-        <main class="col-md-9 col-lg-10 px-md-4 py-4">
 
             <div class="d-flex justify-content-between align-items-center mb-4">
-                <h3 class="fw-semibold mb-0">Inventory Management</h3>
+                <h3 class="fw-semibold mb-0"></h3>
                 <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
-                    <i class="bi bi-plus-lg"></i> Tambah Barang
+                    <i class="bi bi-plus-lg"></i> Add New Item
                 </button>
             </div>
 
@@ -124,12 +33,12 @@
                     <table class="table align-middle">
                         <thead class="table-light">
                             <tr>
-                                <th>Nama Barang</th>
-                                <th>Stok</th>
-                                <th>Satuan</th>
-                                <th>Min. Stok</th>
+                                <th>Name Item</th>
+                                <th>Stock</th>
+                                <th>Unit</th>
+                                <th>Min. Stock</th>
                                 <th>Status</th>
-                                <th class="text-end">Aksi</th>
+                                <th class="text-end no-print">Action</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -147,7 +56,7 @@
                                             <span class="badge bg-success">Available</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td class="text-end">
+                                    <td class="text-end no-print">
                                         <button class="btn btn-sm btn-warning"
                                             data-bs-toggle="modal" data-bs-target="#editModal"
                                             onclick="editItem(
@@ -162,7 +71,7 @@
 
                                         <a href="<?= site_url('owner/inventory/delete/'.$item['id']) ?>"
                                            class="btn btn-sm btn-danger"
-                                           onclick="return confirm('Hapus barang ini?')">
+                                           onclick="return confirm('Is this item required?')">
                                             <i class="bi bi-trash"></i>
                                         </a>
                                     </td>
@@ -170,8 +79,8 @@
                             <?php endforeach; ?>
                         <?php else: ?>
                             <tr>
-                                <td colspan="6" class="text-center text-muted py-4">
-                                    Belum ada data inventory
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    No Inventory Data Available
                                 </td>
                             </tr>
                         <?php endif; ?>
@@ -184,8 +93,100 @@
     </div>
 </div>
 
-<!-- MODALS TETAP SAMA (ADD & EDIT) -->
-<!-- (Tidak diubah dari file kamu) -->
+<!-- ADD MODAL -->
+<div class="modal fade" id="addModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <form method="post" action="<?= site_url('owner/inventory/store') ?>" class="modal-content">
+
+            <!-- HEADER -->
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-plus-lg me-2"></i> Add New Item
+                </h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <!-- BODY -->
+            <div class="modal-body">
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Item Name</label>
+                        <input type="text" name="name" class="form-control"
+                               placeholder="e.g. Shampoo" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Stock</label>
+                        <input type="number" name="stock" class="form-control"
+                               placeholder="0" min="0" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Unit</label>
+                        <input type="text" name="unit" class="form-control"
+                               placeholder="e.g. Botol, Paket" required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Min. Stock</label>
+                        <input type="number" name="threshold" class="form-control"
+                               placeholder="5" min="0" value="5">
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- FOOTER -->
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cancel
+                </button>
+                <button class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i> Save 
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal fade" id="editModal">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <form method="post" action="<?= site_url('owner/inventory/update') ?>" class="modal-content">
+            <input type="hidden" name="id" id="edit_id">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit Item</h5>
+                <button class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Item Name</label>
+                        <input type="text" name="name" id="edit_name" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Stock</label>
+                        <input type="number" name="stock" id="edit_stock" class="form-control" min="0" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Unit</label>
+                        <input type="text" name="unit" id="edit_unit" class="form-control" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Min. Stock</label>
+                        <input type="number" name="threshold" id="edit_threshold" class="form-control" min="0" required>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary">Update</button>
+            </div>
+        </form>
+    </div>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
@@ -197,6 +198,48 @@ function editItem(id, name, stock, unit, threshold) {
     document.getElementById('edit_threshold').value = threshold;
 }
 </script>
+
+<style>
+@media print {
+    .no-print,
+    aside,
+    nav,
+    .modal,
+    .btn,
+    .alert {
+        display: none !important;
+    }
+
+    main {
+        margin: 0 !important;
+        padding: 20px !important;
+        background: #fff !important;
+    }
+
+    .card {
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    body, table, th, td, .badge {
+        font-family: Arial, sans-serif !important;
+        color: #333 !important;
+    }
+
+    .badge {
+        background: none !important;
+        border: none !important;
+    }
+
+    .table {
+        border-collapse: collapse;
+    }
+
+    .table th, .table td {
+        border: 1px solid #ddd;
+    }
+}
+</style>
 
 </body>
 </html>

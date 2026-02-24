@@ -1,7 +1,20 @@
-<?= $this->include('layout/header') ?>
 
-<div class="container-fluid mt-4">
+<?= view('layout/header', [
+    'pageTitle' => 'Laporan',
+    'pageLink'  => 'owner/laporan'
+]) ?>
 
+<?= view('layout/sidebar') ?>
+<<main
+    style="
+        margin-left: 240px;
+        margin-top: 30px;
+        padding: 75px;
+        min-height: calc(100vh - 56px);
+        background: #f6f9fc;
+        overflow-x: hidden;
+    "
+>
     <!-- Page Title -->
     <div class="row mb-4">
         <div class="col">

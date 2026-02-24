@@ -14,7 +14,11 @@ class TransaksiModel extends Model
         'total_bayar',
         'user_id',
         'member_id',
-        'created_at'
+        'created_at',
+        'discount_percent',
+        'metode_bayar',
+        'cash_received',
+        'status_bayar'
     ];
     protected $useTimestamps = false;
 }

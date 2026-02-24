@@ -8,5 +8,5 @@ class LayananModel extends Model
 {
     protected $table = 'layanan';
     protected $primaryKey = 'layanan_id';
-    protected $allowedFields = ['nama_layanan', 'total_bayar', 'deskripsi'];
+    protected $allowedFields = ['nama_layanan', 'harga', 'deskripsi'];
 }

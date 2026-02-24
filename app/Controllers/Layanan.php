@@ -41,6 +41,28 @@ class Layanan extends BaseController
         return redirect()->to('/owner/layanan')->with('success', 'Layanan berhasil ditambahkan.');
     }
 
+    public function edit($id)
+    {
+        $session = session();
+        if (!$session->get('logged_in') || $session->get('role') !== 'owner') {
+            return redirect()->to('/dashboard');
+        }
+
+        $model = new LayananModel();
+        $layanan = $model->find($id);
+
+        if (!$layanan) {
+            return redirect()->to('/owner/layanan')->with('error', 'Layanan tidak ditemukan.');
+        }
+
+        return view('owner/layanan_view', [
+            'role' => $session->get('role'),
+            'username' => $session->get('username'),
+            'layanan' => $model->findAll(),
+            'edit_layanan' => $layanan
+        ]);
+    }
+
     public function update()
     {
         $session = session();

@@ -2,8 +2,17 @@
 
 namespace App\Controllers;
 
+use App\Models\UserModel;
+
 class Auth extends BaseController
 {
+    protected $userModel;
+
+    public function __construct()
+    {
+        $this->userModel = new UserModel();
+    }
+
     public function login()
     {
         if (session()->get('logged_in')) {
@@ -15,29 +24,24 @@ class Auth extends BaseController
         }
         return view('login_view');
     }
-     
+
     public function process()
     {
         // Retrieve input, cast to string to handle nulls, and trim whitespace
         $username = trim((string) $this->request->getPost('username'));
         $password = trim((string) $this->request->getPost('password'));
 
-        // Hardcoded users for demonstration (no database needed)
-        // Anda bisa menambahkan user lain di sini.
-        $users = [
-            'owner' => ['id' => 1, 'username' => 'owner', 'password' => 'owner123', 'role' => 'owner'],
-            'admin' => ['id' => 2, 'username' => 'admin', 'password' => 'admin123', 'role' => 'admin'],
-        ];
+        // Validate username and password against database
+        $user = $this->userModel->authenticate($username, $password);
 
-        // Check if user exists and password matches from the hardcoded array
-        if (isset($users[$username]) && $users[$username]['password'] === $password) {
-            $user = $users[$username];
-
+        if ($user) {
+            // Set session data
             session()->set('logged_in', true);
             session()->set('username', $user['username']);
             session()->set('role', $user['role']);
             session()->set('user_id', $user['id']);
 
+            // Redirect based on role
             if ($user['role'] === 'owner') {
                 return redirect()->to(site_url('dashboard'));
             }

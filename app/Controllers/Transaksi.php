@@ -17,66 +17,21 @@ class Transaksi extends BaseController
         ]);
     }
 
-    public function store()
+   
+   
+   
+    public function receipt($id)
     {
-    $db = \Config\Database::connect();
+        $transaksi = (new TransaksiModel())->find($id);
+        if (!$transaksi) {
+            return redirect()->to('/transaksi')->with('error', 'Transaksi tidak ditemukan');
+        }
 
-    // =============================
-    // 1. AMBIL DATA POST
-    // =============================
-    $servicesJson = $this->request->getPost('services');
-    $totalBayar   = (int) $this->request->getPost('total_bayar');
-    $namaPelanggan = $this->request->getPost('nama_pelanggan') ?: 'Guest';
+        $details = (new TransactionDetailModel())->where('transaksi_id', $id)->findAll();
 
-    // =============================
-    // 2. VALIDASI
-    // =============================
-    if (!$servicesJson || $totalBayar <= 0) {
-        return redirect()->back()->with('error', 'Pilih layanan terlebih dahulu');
-    }
-
-    // =============================
-    // 3. DECODE SERVICES (INI KUNCI)
-    // =============================
-    $services = json_decode($servicesJson, true);
-
-    if (!is_array($services) || count($services) === 0) {
-        return redirect()->back()->with('error', 'Data layanan tidak valid');
-    }
-
-    // =============================
-    // 4. INSERT TRANSAKSI (HEADER)
-    // =============================
-    $transaksiData = [
-        'nama_pelanggan' => $namaPelanggan,
-        'total_bayar'    => $totalBayar,
-        'user_id'        => session('user_id'),
-        'created_at'     => date('Y-m-d H:i:s') // ⬅️ WAJIB
-    ];
-
-    $db->table('transaksi')->insert($transaksiData);
-
-    // =============================
-    // 5. AMBIL ID TRANSAKSI
-    // =============================
-    $transaksiId = $db->insertID();
-
-    // =============================
-    // 6. INSERT TRANSAKSI DETAIL
-    // =============================
-    foreach ($services as $s) {
-        $db->table('transaksi_detail')->insert([
-            'transaksi_id' => $transaksiId,
-            'layanan_id'   => $s['layanan_id'],
-            'harga'        => $s['harga'],
-            'created_at'   => date('Y-m-d H:i:s')
+        return view('transaksi/receipt', [
+            'transaksi' => $transaksi,
+            'details'   => $details
         ]);
-    }
-
-    // =============================
-    // 7. REDIRECT
-    // =============================
-    return redirect()->to('/dashboard')
-        ->with('success', 'Transaksi berhasil disimpan');
     }
 }

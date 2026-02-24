@@ -1,10 +1,21 @@
-<!-- SIDEBAR -->
-<aside id="sidebarMenu" class="col-md-3 col-lg-2 bg-dark text-white collapse d-md-block p-0">
-    <div class="d-flex flex-column vh-100">
+<aside
+    id="sidebarMenu"
+    class="bg-dark text-white"
+    style="
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 240px;
+        height: 100vh;
+        overflow-y: auto;
+        z-index: 1000;
+    "
+>
+    <div class="d-flex flex-column h-100">
 
         <div class="p-3 border-bottom border-secondary text-center">
             <h5 class="mb-0">Wishy Washy</h5>
-            <small class="mb-0">Car Wash System</small>
+            <small>Car Wash System</small>
         </div>
 
         <?php
@@ -27,6 +38,15 @@
                     <i class="bi bi-cart me-2"></i> Transactions
                 </a>
             </li>
+
+            <?php if (session()->get('role') === 'admin'): ?>
+                <li class="nav-item">
+                    <a class="nav-link <?= $uri2 === 'members' ? 'active' : 'text-white-50' ?>"
+                       href="<?= site_url('owner/members') ?>">
+                        <i class="bi bi-people me-2"></i> Members
+                    </a>
+                </li>
+            <?php endif; ?>
 
             <?php if (session()->get('role') === 'owner'): ?>
                 <li class="nav-item text-uppercase small text-secondary px-2 mt-3">
@@ -68,20 +88,21 @@
                     </a>
                 </li>
             <?php endif; ?>
-
         </ul>
 
         <div class="mt-auto p-3 border-top border-secondary">
             <div class="dropdown">
                 <a class="text-white text-decoration-none dropdown-toggle" data-bs-toggle="dropdown">
-                    <i class="bi bi-person-circle me-2"></i><?= esc(session()->get('username')) ?>
+                    <i class="bi bi-person-circle me-2"></i><?= esc(session('username')) ?>
                 </a>
                 <ul class="dropdown-menu dropdown-menu-dark">
-                    <li><span class="dropdown-item-text"><?= ucfirst(session()->get('role')) ?></span></li>
+                    <li><span class="dropdown-item-text"><?= ucfirst(session('role')) ?></span></li>
+                
                     <li><hr class="dropdown-divider"></li>
                     <li><a class="dropdown-item" href="<?= site_url('logout') ?>">Sign Out</a></li>
                 </ul>
             </div>
+            
         </div>
 
     </div>

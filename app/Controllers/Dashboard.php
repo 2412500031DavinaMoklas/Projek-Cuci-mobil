@@ -62,6 +62,8 @@ class Dashboard extends BaseController
 
 
         return view('dashboard_view', [
+            'pageTitle'           => 'Dashboard',
+            'pageLink'            => 'dashboard',
             'username'            => $session->get('username'),
             'role'                => $session->get('role'),
             'stats'               => $stats,

@@ -34,6 +34,8 @@ class LaporanController extends Controller
         $data['transaksi'] = $builder->get()->getResultArray();
 
         return view('owner/laporan_view', [
+            'pageTitle' => 'Laporan',
+            'pageLink'  => 'owner/laporan',
             'transaksi' => $data['transaksi'],
             'role'      => session('role'),
             'username'  => session('username')

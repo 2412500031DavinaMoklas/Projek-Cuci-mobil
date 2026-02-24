@@ -1,75 +1,71 @@
+<?php
+// Judul halaman dikirim dari controller, fallback aman
+$pageTitle = $pageTitle ?? 'Dashboard';
+?>
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Menu Utama</title>
+    <title><?= esc($pageTitle) ?> | Wishy Washy</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-
-    <!-- Bootstrap Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
 </head>
-<body>
+
+<body style="background:#f6f9fc">
+
+<!-- HEADER VIEW -->
+ 
+<div
+    class="d-flex align-items-center justify-content-between px-4 app-header no-print"
+    style="
+        position: fixed;
+        top: 0;
+        left: 240px;
+        right: 0;
+        height: 81px;
+        background: #f6f9fc;
+        border-bottom: 1px solid #e5e7eb;
+        z-index: 1030;
+    "
+>  
+
+    <!-- LEFT : PAGE TITLE -->
+    <div class="d-flex align-items-center gap-2 app-header no-print">
+    
+    <i class="bi bi-grid fs-5 text-secondary"></i>
+
+    <h3 class="fw-semibold mb-0">
+        <?= esc($pageTitle ?? '') ?>
+    </h3>
+</div>
 
 
-        <!-- Menu -->
-        <div class="collapse navbar-collapse" id="navbarNav">
-            <ul class="navbar-nav me-auto">
 
-                <!-- Home -->
-                <li class="nav-item">
-                    <a class="nav-link" href="<?= site_url('/') ?>">
-                        <i class="bi bi-house-door"></i> Home
-                    </a>
-                </li>
+    <!-- RIGHT : DATE -->
+     
+    <div class="d-flex align-items-center gap-2 text-secondary app-header no-print">
 
-                <!-- Master Dropdown -->
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button"
-                       data-bs-toggle="dropdown">
-                        <i class="bi bi-database"></i> Master
-                    </a>
-                    <ul class="dropdown-menu">
-                        <li>
-                            <a class="dropdown-item" href="<?= site_url('owner/layanan') ?>">
-                                Layanan
-                            </a>
-                        </li>
-                        <li>
-                            <a class="dropdown-item" href="<?= site_url('owner/users') ?>">
-                                Users
-                            </a>
-                        </li>
-                    </ul>
-                </li>
-
-                <!-- Transaksi Dropdown -->
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button"
-                       data-bs-toggle="dropdown">
-                        <i class="bi bi-cash-stack"></i> Transaksi
-                    </a>
-                    <ul class="dropdown-menu">
-                        <li>
-                            <a class="dropdown-item" href="<?= site_url('transaksi') ?>">
-                                Input Transaksi
-                            </a>
-                        </li>
-                    </ul>
-                </li>
-
-            </ul>
-
-            <!-- Right Menu -->
-            <ul class="navbar-nav">
-                <li class="nav-item">
-                    <a class="nav-link text-white" href="<?= site_url('logout') ?>">
-                        <i class="bi bi-box-arrow-right"></i> Logout
-                    </a>
-                </li>
-            </ul>
-        </div>
-
+        <span id="headerDate"></span>
     </div>
-</nav>
+</div>
+
+<script>
+function updateHeaderDate() {
+    const now = new Date();
+    const options = {
+        weekday: 'long',
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+    };
+
+    document.getElementById('headerDate').innerText =
+        now.toLocaleDateString('en-EN', options);
+}
+
+updateHeaderDate();
+</script>

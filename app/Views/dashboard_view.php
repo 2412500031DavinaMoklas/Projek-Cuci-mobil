@@ -1,84 +1,16 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Dashboard | Wishy Washy Manager</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+<?= view('layout/header', [
+    'pageTitle' => 'Dashboard',
+    'pageLink'  => 'dashboard',
+]) ?>
 
-    <!-- Bootstrap & Icons -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+<?= view('layout/sidebar') ?>
 
-    <style>
-        body { background:#f6f9fc; }
-        .card { border:0; border-radius:18px; }
-        .kpi-icon {
-            width:52px; height:52px;
-            display:flex; align-items:center; justify-content:center;
-            border-radius:16px;
-        }
-        .table th {
-            font-size:.75rem;
-            text-transform:uppercase;
-            color:#6c757d;
-        }
-        .badge-soft {
-            padding:.35rem .7rem;
-            border-radius:12px;
-            font-size:.7rem;
-        }
-    </style>
-</head>
-
-<body>
-
-<div class="container-fluid">
-<div class="row">
-
-<!-- ================= SIDEBAR ================= -->
-<aside class="col-md-3 col-lg-2 bg-dark text-white vh-100 p-0">
-    <div class="d-flex flex-column h-100">
-        <div class="p-4 border-bottom border-secondary text-center">
-            <h5 class="mb-0">Wishy Washy</h5>
-            <small>Car Wash System</small>
-        </div>
-
-        <ul class="nav nav-pills flex-column px-3 mt-3 gap-1">
-            <li class="nav-item">
-                <a class="nav-link active" href="<?= site_url('dashboard') ?>">
-                    <i class="bi bi-speedometer2 me-2"></i> Dashboard
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link text-white-50" href="<?= site_url('transaksi') ?>">
-                    <i class="bi bi-cart me-2"></i> Transactions
-                </a>
-            </li>
-
-            <li class="nav-item text-uppercase small text-secondary mt-3">Management</li>
-            <li class="nav-item"><a class="nav-link text-white-50" href="<?= site_url('owner/layanan') ?>"><i class="bi bi-droplet me-2"></i> Services</a></li>
-            <li class="nav-item"><a class="nav-link text-white-50" href="<?= site_url('owner/members') ?>"><i class="bi bi-people me-2"></i> Members</a></li>
-            <li class="nav-item"><a class="nav-link text-white-50" href="<?= site_url('owner/users') ?>"><i class="bi bi-person-badge me-2"></i> Staff</a></li>
-            <li class="nav-item"><a class="nav-link text-white-50" href="<?= site_url('owner/inventory') ?>"><i class="bi bi-box me-2"></i> Inventory</a></li>
-            <li class="nav-item"><a class="nav-link text-white-50" href="<?= site_url('owner/laporan') ?>"><i class="bi bi-bar-chart me-2"></i> Reports</a></li>
-        </ul>
-
-        <div class="mt-auto p-3 border-top border-secondary">
-            <small>Logged in as</small><br>
-            <strong><?= esc($username) ?></strong>
-        </div>
-    </div>
-</aside>
-
-<!-- ================= MAIN ================= -->
-<main class="col-md-9 col-lg-10 px-4 py-4">
-
-<!-- HEADER -->
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h3 class="fw-bold mb-0">Dashboard</h3>
-    <span class="text-muted">Halo, <strong><?= esc($username) ?></strong></span>
-</div>
-
+<main style="
+    margin-left:240px;
+    margin-top:30px;
+    padding:75px;
+    background:#f6f9fc;
+">
 <!-- ================= KPI ================= -->
 <div class="row g-4 mb-4">
 <?php
@@ -124,7 +56,7 @@ foreach($kpis as $k):
             <div class="card-body">
                 <div class="d-flex justify-content-between mb-3">
                     <h6 class="fw-bold mb-0">Inventory Status</h6>
-                    <a href="<?= site_url('owner/inventory') ?>" class="small">View All</a>
+                    <a href="<?= site_url('owner/inventory') ?>" class="small"></a>
                 </div>
 
                 <?php foreach ($inventory_summary as $i): ?>
@@ -164,9 +96,9 @@ foreach($kpis as $k):
             <thead class="table-light">
                 <tr>
                     <th>Date</th>
-                    <th>Layanan</th>
-                    <th>Pelanggan</th>
-                    <th class="text-end">Total</th>
+                    <th>Services</th>
+                    <th>Customer</th>
+                    <th class="text-end">Total Payment</th>
                 </tr>
             </thead>
             <tbody>
@@ -174,8 +106,28 @@ foreach($kpis as $k):
                 <?php foreach ($recent_transactions as $trx): ?>
                     <tr>
                         <td><?= date('D, d M', strtotime($trx['created_at'])) ?></td>
-                        <td><?= esc($trx['nama_layanan'] ?? '-') ?></td>
-                        <td><?= esc($trx['nama_pelanggan'] ?? 'Guest') ?></td>
+                        <td class="layanan-cell">
+                            <?php
+                            $services = $trx['nama_layanan'] ?? '';
+                            if (empty($services)) {
+                                echo '-';
+                            } else {
+                                $serviceList = explode(', ', $services);
+                                $serviceCount = count($serviceList);
+                                if ($serviceCount <= 2) {
+                                    $display = $services;
+                                } else {
+                                    $display = $serviceList[0] . ', ' . $serviceList[1] . ' (+' . ($serviceCount - 2) . ' more)';
+                                }
+                                // Limit display length to prevent overflow
+                                if (strlen($display) > 40) {
+                                    $display = substr($display, 0, 37) . '...';
+                                }
+                                echo '<span title="' . esc($services) . '">' . esc($display) . '</span>';
+                            }
+                            ?>
+                        </td>
+                        <td><?= esc($trx['member_name'] ?? 'Guest') ?></td>
                         <td class="text-end fw-semibold">
                             Rp <?= number_format($trx['total_bayar'] ?? 0, 0, ',', '.') ?>
                         </td>
@@ -184,7 +136,7 @@ foreach($kpis as $k):
             <?php else: ?>
                 <tr>
                     <td colspan="4" class="text-center text-muted py-4">
-                        Belum ada transaksi
+                        No transaction data
                     </td>
                 </tr>
             <?php endif; ?>

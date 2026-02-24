@@ -21,11 +21,6 @@ $routes->setDefaultController('Home');
 $routes->setDefaultMethod('index');
 $routes->setTranslateURIDashes(false);
 $routes->set404Override();
-// The auto-routing is very dangerous. It is easy to create vulnerable apps
-// where controller filters or CSRF protection are bypassed.
-// If you don't want to define all routes, please use the Auto Routing (Legacy)
-// feature in defined routes only, or set `$autoRoutesImproved` to true in
-// `app/Config/Feature.php` and set `app/Config/Routing.php`
 $routes->setAutoRoute(false);
 
 // We get a performance increase by specifying the default
@@ -38,12 +33,13 @@ $routes->post('auth/process', 'Auth::process');
 $routes->get('/logout', 'Auth::logout');
 
 // Dashboard (Accessible by both, logic inside controller handles view)
-$routes->get('/dashboard', 'Dashboard::index', ['filter' => 'role:admin,owner']);
+$routes->get('/dashboard', 'DashboardController::index', ['filter' => 'role:admin,owner']);
 
 // Admin Routes
 $routes->group('', ['filter' => 'role:admin,owner'], function ($routes) {
     $routes->get('/transaksi', 'Transaksi::index');
-    $routes->post('/transaksi/store', 'Transaksi::store');
+    $routes->post('/transaksi/store', 'TransaksiController::store');
+    $routes->get('/transaksi/receipt/(:num)', 'Transaksi::receipt/$1');
     $routes->get('/transaksi/cetak/(:num)', 'Transaksi::cetak/$1');
 });
 
@@ -55,10 +51,8 @@ $routes->group('owner', ['filter' => 'role:owner'], function ($routes) {
     $routes->get('layanan', 'Layanan::index');
     $routes->get('layanan/create', 'Layanan::create');
     $routes->post('layanan/store', 'Layanan::store');
-
     $routes->get('layanan/edit/(:num)', 'Layanan::edit/$1');
     $routes->post('layanan/update/(:num)', 'Layanan::update/$1');
-
     $routes->get('layanan/delete/(:num)', 'Layanan::delete/$1');
 
     // ===== USERS =====
@@ -72,16 +66,18 @@ $routes->get('owner/laporan', 'LaporanController::index', [
 ]);
 
 // ================= MEMBERS MANAGEMENT =================
-$routes->group('owner', ['filter' => 'role:owner'], function($routes) {
+$routes->group('owner', ['filter' => 'role:owner,admin'], function($routes) {
 
     $routes->get('members', 'Members::index');
     $routes->post('members/store', 'Members::store');
-    $routes->post('transaksi/store', 'TransaksiController::store');
     $routes->get('transaksi/searchMember', 'TransaksiController::searchMember');
 
+});
+
+// Owner-only routes for members
+$routes->group('owner', ['filter' => 'role:owner'], function($routes) {
     $routes->post('members/update/(:num)', 'Members::update/$1');
     $routes->get('members/delete/(:num)', 'Members::delete/$1');
-
 });
 
 // ================= STAFF / USERS MANAGEMENT =================
@@ -107,3 +103,4 @@ $routes->group('owner', ['filter' => 'role:owner,admin'], function ($routes) {
 });
 
 $routes->get('members/search', 'MemberController::search');
+$routes->get('members/get/(:num)', 'MemberController::get/$1');
